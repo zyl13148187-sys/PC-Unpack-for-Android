@@ -1,4 +1,4 @@
-PCBox / PC 解包大师 0.1.7 — open source, GPL-3.0. Independent Android Java UI and extraction controller, not an official BFE release. No warranty. No affiliation with GameHub or DroidDeck.
+PC-Unpack for Android / PC 解包大师 0.1.7 — open source, GPL-3.0. Independent Android Java UI and extraction controller, not an official BFE release. No warranty. No affiliation with GameHub or DroidDeck.
 
 Unmodified Android innoextract 1.9, FreeArc unarc 0.67 and their native dependencies are redistributed from BFE, The412Banner, revision b1187d7ce7aee62419b621b3ef2370dd5a3a0b0d:
 https://github.com/The412Banner/BFE/tree/b1187d7ce7aee62419b621b3ef2370dd5a3a0b0d

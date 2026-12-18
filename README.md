@@ -1,4 +1,4 @@
-# PC-Unpack for Android (PC 解包大师 · PCBox 0.1.7)
+# PC-Unpack for Android (PC 解包大师) 0.1.7
 
 [English](#english) | [中文](#中文)
 
@@ -55,7 +55,7 @@ Standalone offline **Android ARM64** extractor (Android 11+) that extracts PC ga
 
 ## 中文
 
-### PC 解包大师 · PCBox 0.1.7
+### PC 解包大师（PC-Unpack for Android）0.1.7
 
 0.1.7：普通未加密的 7-Zip / RAR / ZIP 增加“继续上次解压”。重新选择同一首卷/原包后，若输出目录里存在对应的“未完成-”目录，可选择逐个校验旧文件 CRC：完整且匹配的文件直接复用，缺失或损坏的文件才重新解压；不会把截断文件当成完整文件。请先退出旧目录中运行的游戏。半截文件不能逐块拼接；加密包续解未实测，Inno、FreeArc、XDGAME 暂不支持续解。
 
