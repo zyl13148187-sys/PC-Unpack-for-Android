@@ -1,0 +1,9 @@
+PCBox / PC 解包大师 0.1.7 — open source, GPL-3.0. Independent Android Java UI and extraction controller, not an official BFE release. No warranty. No affiliation with GameHub or DroidDeck.
+
+Unmodified Android innoextract 1.9, FreeArc unarc 0.67 and their native dependencies are redistributed from BFE, The412Banner, revision b1187d7ce7aee62419b621b3ef2370dd5a3a0b0d:
+https://github.com/The412Banner/BFE/tree/b1187d7ce7aee62419b621b3ef2370dd5a3a0b0d
+See NOTICE_INNOEXTRACT, NOTICE_UNARC, the license texts and the source archive supplied with this APK. BFE's 7-Zip binary was NOT used.
+
+7-Zip 26.06 (c) Igor Pavlov: standalone Android 7zz console executable from the Termux 7zip aarch64 package. Renamed to lib7zz.so; no binary edits. Source: https://github.com/ip7z/7zip/releases/tag/26.06 ; packaging: https://github.com/termux/termux-packages/tree/master/packages/7zip . See 7Zip.txt, including LGPL and unRAR restrictions. The unRAR code must not be used to develop a RAR-compatible archiver. All components retain their own terms. The build script permits replacing individual native engines before signing.
+
+For upstream libraries and source recipes, see https://github.com/termux/termux-packages/tree/master/packages/ and https://android.googlesource.com/toolchain/llvm-project/ .

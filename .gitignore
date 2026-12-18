@@ -1,0 +1,13 @@
+*.apk
+*.idsig
+*.p12
+*.jks
+*.keystore
+password
+__pycache__/
+*.pyc
+work-*/
+.idea/
+.vscode/
+*.swp
+.DS_Store
