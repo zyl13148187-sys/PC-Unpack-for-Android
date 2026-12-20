@@ -25,7 +25,11 @@ public class Main extends Activity {
     File root, source, output;
     int threads;
     TextView free, chosen, sub, where, start, perm, status, stats, pct, queuePause, cancel;
+    TextView browseBtn;
     LinearLayout jobs, hist, modes, qList;
+    boolean histAll;
+    long doneAt;
+    boolean wasBusy;
     ProgressBar progress;
     String lastLog = "-", lastQueue = "-";
     /** Session-only password; never written to preferences or logs. */
@@ -102,10 +106,20 @@ public class Main extends Activity {
         v.setGravity(Gravity.CENTER);
         v.setMinHeight(dp(46));
         pad(v, 12, 10);
-        v.setBackground(fill(bg, 14));
+        v.setBackground(pressable(bg, 14));
         v.setOnClickListener(f);
         v.setFocusable(true);
         return v;
+    }
+    Drawable pressable(int bg, int radius) {
+        GradientDrawable content = fill(bg, radius);
+        GradientDrawable mask = fill(0xffffffff, radius);
+        int ripple = isDark(bg) ? 0x40ffffff : 0x1f000000;
+        return new RippleDrawable(ColorStateList.valueOf(ripple), content, mask);
+    }
+    boolean isDark(int c) {
+        int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+        return (r * 299 + g * 587 + b * 114) / 1000 < 128;
     }
     LinearLayout card() {
         LinearLayout box = col();
@@ -137,8 +151,19 @@ public class Main extends Activity {
         scroll.setFillViewport(true);
         LinearLayout page = col();
         pad(page, 18, 20);
+        page.setPadding(dp(18), dp(20), dp(18), dp(16));
         scroll.addView(page);
-        setContentView(scroll);
+        LinearLayout shell = col();
+        shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout dock = col();
+        dock.setBackgroundColor(BG);
+        dock.setPadding(dp(18), dp(10), dp(18), dp(20));
+        start = click("开始解包", PAPER, TEAL, v -> start());
+        start.setTextSize(17);
+        start.setMinHeight(dp(54));
+        dock.addView(start, new LinearLayout.LayoutParams(-1, dp(54)));
+        shell.addView(dock);
+        setContentView(shell);
         LinearLayout title = row();
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.box);
@@ -159,36 +184,33 @@ public class Main extends Activity {
             new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xff102e38, 0xff10524b});
         heroBg.setCornerRadius(dp(24));
         hero.setBackground(heroBg);
-        add(hero, text("01    /    源文件", 12, MINT, true), 0);
+        add(hero, text("源文件", 12, MINT, true), 0);
         chosen = text("选择 PC 安装包", 22, PAPER, true);
         add(hero, chosen, 10);
         sub = text("", 13, 0xffd1eae5, false);
         add(hero, sub, 6);
-        add(hero, click("＋   浏览手机文件", INK, MINT, v -> browse(false)), 19);
+        browseBtn = click("浏览手机文件", INK, MINT, v -> browse(false));
+        add(hero, browseBtn, 19);
         add(page, hero, 14);
         LinearLayout config = card();
-        add(config, text("02    /    安装或解包位置", 12, TEAL, true), 0);
+        add(config, text("输出位置", 12, TEAL, true), 0);
         where = text("", 15, INK, true);
         pad(where, 0, 12);
         where.setMinHeight(dp(48));
         where.setOnClickListener(v -> browse(true));
         add(config, where, 1);
-        add(config, text("自动新建子目录 · 不覆盖同名目录 · 保留原包", 12, SUB, false), 0);
+        add(config, text("自动新建子目录，不覆盖同名目录，保留原包。", 12, SUB, false), 0);
         installInfo = text("", 13, TEAL, false);
         pad(installInfo, 12, 11);
         add(config, installInfo, 12);
-        add(config, text("7-Zip 线程上限", 15, INK, true), 19);
+        add(config, text("速度模式", 15, INK, true), 19);
         modes = row();
         add(config, modes, 10);
         modeButtons();
-        add(config, text("仅部分格式可并行。高压包或手机发热时建议选均衡。", 12, SUB, false), 9);
+        add(config, text("高速最多 6 线程；设备发热时建议选均衡。", 12, SUB, false), 9);
         pwRow = click("加密安装包？手动输入密码", TEAL, SOFT, v -> askPassword(null));
         pad(pwRow, 12, 11);
         add(config, pwRow, 14);
-        start = click("开始解包", PAPER, TEAL, v -> start());
-        start.setTextSize(17);
-        start.setMinHeight(dp(54));
-        add(config, start, 16);
         add(page, config, 13);
         jobs = card();
         add(page, jobs, 13);
@@ -235,19 +257,20 @@ public class Main extends Activity {
     }
     void modeButtons() {
         modes.removeAllViews();
-        for (int n : new int[] {4, 6, 8}) {
+        int[] values = {4, 6, 8};
+        String[] names = {"均衡", "高速", "极限"};
+        for (int i = 0; i < values.length; i++) {
+            int n = values[i];
             boolean yes = threads == n;
-            TextView b = click((n == 4          ? "均衡"
-                                       : n == 6 ? "高速"
-                                                : "极限")
-                    + " · " + n,
+            TextView b = click(names[i],
                 yes ? PAPER : SUB, yes ? TEAL : BG, v -> {
                     threads = n;
                     pref.edit().putInt("thread", n).apply();
                     modeButtons();
                 });
+            b.setContentDescription(names[i] + "，最多 " + n + " 线程" + (yes ? "，已选中" : ""));
             pad(b, 2, 10);
-            flex(modes, b, n == 4 ? 0 : 6);
+            flex(modes, b, i == 0 ? 0 : 6);
         }
     }
     public void onSaveInstanceState(Bundle b) {
@@ -283,6 +306,9 @@ public class Main extends Activity {
         String sn = source == null ? "选择 PC 安装包" : source.getName();
         if (!sn.contentEquals(chosen.getText()))
             chosen.setText(sn);
+        String browseLabel = source == null ? "浏览手机文件" : "更换文件";
+        if (!browseLabel.contentEquals(browseBtn.getText()))
+            browseBtn.setText(browseLabel);
         sub.setText(source == null
                 ? "EXE  /  7Z  /  ZIP  /  RAR  /  ISO  /  BIN"
                 : Extract.units(source.length()) + "   ·   " + pretty(source.getParentFile()));
@@ -304,9 +330,12 @@ public class Main extends Activity {
             installInfo.setText(inspectError);
         }
         start.setEnabled(!inspecting);
+        if (wasBusy && !busy) doneAt = SystemClock.uptimeMillis();
+        wasBusy = busy;
+        boolean justDone = !busy && doneAt > 0 && SystemClock.uptimeMillis() - doneAt < 8000;
         start.setText(inspecting ? "正在识别安装包…" : inspectError != null ? "重新选择文件  ›"
-                : source == null ? "选择安装包或压缩包  ›" : install ? (busy ? "加入安装队列" : "直接安装")
-                : busy ? "加入解包队列" : "开始解包");
+                : source == null ? (busy ? "＋  添加下一个包" : justDone ? "解包完成 · 选择下一个安装包  ›" : "选择安装包或压缩包  ›")
+                : install ? (busy ? "加入安装队列" : "直接安装") : (busy ? "加入解包队列" : "开始解包"));
         jobs.setVisibility(busy ? View.VISIBLE : View.GONE);
         if (busy) {
             status.setText(
@@ -354,7 +383,8 @@ public class Main extends Activity {
             add(hist, text("完成后可在这里复制目录和 EXE 路径。", 13, SUB, false), 8);
             return;
         }
-        for (int j = 0; j < all.length(); j++) {
+        int shown = histAll ? all.length() : Math.min(3, all.length());
+        for (int j = 0; j < shown; j++) {
             JSONObject r = all.optJSONObject(j);
             if (r == null)
                 continue;
@@ -411,6 +441,14 @@ public class Main extends Activity {
                 }), 10);
             }
             add(hist, c, 10);
+        }
+        if (all.length() > 3) {
+            add(hist,
+                click(histAll ? "收起，只看最近 3 条" : "查看全部  ·  " + all.length(), TEAL, SOFT, v -> {
+                    histAll = !histAll;
+                    history();
+                }),
+                10);
         }
     }
     void access() {

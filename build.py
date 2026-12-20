@@ -23,7 +23,7 @@ priv=out/'private';priv.mkdir(mode=0o700,exist_ok=True);ks=priv/'pcbox.p12';pw=p
 if not ks.exists():
  if not pw.exists():pw.write_text(secrets.token_hex(22))
  run('keytool','-genkeypair','-alias','pcbox','-keyalg','RSA','-keysize','3072','-validity','9600','-storetype','PKCS12','-keystore',ks,'-storepass:file',pw,'-dname','CN=PCBox Local Build')
-final=out/'PCBox-0.1.7-arm64.apk'
+final=out/'PCBox-0.1.8-arm64.apk'
 run(tools/'apksigner','sign','--ks',ks,'--ks-pass','file:'+str(pw),'--ks-key-alias','pcbox','--out',final,b/'aligned.apk')
 run(tools/'apksigner','verify','--verbose','--print-certs',final)
 run(tool('zipalign'),'-c','4',final)

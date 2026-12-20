@@ -1,4 +1,4 @@
-# PC-Unpack for Android (PC 解包大师) 0.1.7
+# PC-Unpack for Android (PC 解包大师) 0.1.8
 
 [English](#english) | [中文](#中文)
 
@@ -14,6 +14,7 @@ Standalone offline **Android ARM64** extractor (Android 11+) that extracts PC ga
 
 ### Highlights & Recent Changes
 
+- **0.1.8 — UI refresh:** The primary action now sits in a fixed bottom bar and changes label with state (pick file, start, add next package, enqueue). Buttons get ripple feedback; the speed selector drops thread numbers and gains screen-reader labels; Recent Tasks shows the latest 3 entries with a "show all" toggle; the top button becomes "Change file" once a package is selected.
 - **0.1.7 — Resume interrupted extraction:** For unencrypted 7-Zip / RAR / ZIP archives, re-selecting the same archive/first volume when an incomplete (`未完成-`) output folder exists lets you verify existing files by CRC: intact files are reused and only missing/corrupted files are re-extracted. (Half-written files are not stitched block-by-block; encrypted resume is untested; Inno, FreeArc, and XDGAME resume are not yet supported.)
 - **0.1.7 — Missing/corrupt volume detection:** After an extraction failure, reads small MD5/SFV checksum manifests in the source directory (e.g., `点我校验文件完整性.bat`, `.md5`, `.sfv`) to identify which specific volume(s) need to be re-downloaded. Source files are read-only and never modified.
 - **0.1.6 — XDGAME multi-volume RAR5 packages:** Supports `part00.exe` + `part01.bin` … sets placed in the same directory. Checks missing volumes, sizes, and full MD5 before writing; strips post-EOF zero padding only on a private working copy.
@@ -55,7 +56,9 @@ Standalone offline **Android ARM64** extractor (Android 11+) that extracts PC ga
 
 ## 中文
 
-### PC 解包大师（PC-Unpack for Android）0.1.7
+### PC 解包大师（PC-Unpack for Android）0.1.8
+
+0.1.8：界面更新。主操作固定在底部，按钮文字随状态切换（选择安装包、开始解包、添加下一个包、加入队列）；按钮增加按压涟漪反馈；速度模式去掉线程数字并补充读屏描述；最近任务默认显示最近 3 条，可展开全部；已选包后顶部按钮变为“更换文件”。
 
 0.1.7：普通未加密的 7-Zip / RAR / ZIP 增加“继续上次解压”。重新选择同一首卷/原包后，若输出目录里存在对应的“未完成-”目录，可选择逐个校验旧文件 CRC：完整且匹配的文件直接复用，缺失或损坏的文件才重新解压；不会把截断文件当成完整文件。请先退出旧目录中运行的游戏。半截文件不能逐块拼接；加密包续解未实测，Inno、FreeArc、XDGAME 暂不支持续解。
 

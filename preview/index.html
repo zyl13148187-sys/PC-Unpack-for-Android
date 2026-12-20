@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC 解包大师 · 界面预览</title>
+<style>
+  :root{
+    --ink:#132d35; --teal:#006957; --mint:#80f5c5; --soft:#e1f5ed; --sub:#516971;
+    --paper:#fff; --bg:#f2f5f8; --danger:#a2322c; --danger-soft:#ffeeeb;
+    --line:#dbe5e8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Noto Sans SC","PingFang SC",sans-serif;
+    background:#dfe6ea; color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  .stage{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:40px 20px 64px}
+  .device{
+    width:390px;min-height:844px;background:var(--bg);border-radius:38px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(19,45,53,.22);display:flex;flex-direction:column;position:relative;flex:0 0 auto;
+  }
+  .statusbar{
+    height:34px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:12px;font-weight:600;color:var(--ink);flex:0 0 auto;
+  }
+  .scroll{flex:1;padding:14px 18px 26px}
+  .scroll::-webkit-scrollbar{display:none}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:43px;height:43px;border-radius:12px;background:#0e3036;display:grid;place-items:center;flex:0 0 auto}
+  .logo svg{width:28px;height:28px}
+  .brand-name{font-size:22px;font-weight:700;line-height:1.1}
+  .brand-sub{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.04em;margin-top:2px}
+  .spacer{flex:1}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;text-align:center;
+    min-height:46px;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:700;
+    border:0;cursor:pointer;font-family:inherit;line-height:1.2;transition:transform .08s,filter .15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.tonal{background:var(--soft);color:var(--teal)}
+  .btn.danger{background:var(--danger-soft);color:var(--danger)}
+  .btn.ghost{background:var(--paper);color:var(--teal)}
+  .btn.block{width:100%}
+  .btn.small{min-height:38px;font-size:13px;padding:8px 10px;border-radius:11px}
+  .meta{font-size:13px;color:var(--sub);margin-top:15px;line-height:1.4}
+  .card{background:var(--paper);border-radius:20px;padding:16px 17px;margin-top:13px}
+  .label{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.02em}
+  .hero{
+    background:linear-gradient(160deg,#102e38,#10524b);border-radius:24px;padding:21px 20px;margin-top:14px;
+  }
+  .hero .label{color:var(--mint)}
+  .hero-title{font-size:22px;font-weight:700;color:#fff;margin-top:10px;line-height:1.2}
+  .hero-sub{font-size:13px;color:#d1eae5;margin-top:6px;line-height:1.35}
+  .hero .btn{margin-top:19px;background:var(--mint);color:var(--ink)}
+  .row{display:flex;align-items:center;gap:8px}
+  .grow{flex:1;min-width:0}
+  .path{
+    display:flex;align-items:center;justify-content:space-between;min-height:48px;
+    font-size:15px;font-weight:700;cursor:pointer;gap:8px;
+  }
+  .path span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hint{font-size:12px;color:var(--sub);line-height:1.4;margin-top:8px}
+  .seg{display:flex;gap:6px;margin-top:10px}
+  .seg button{
+    flex:1;min-height:42px;border-radius:12px;border:0;font-family:inherit;
+    font-size:13px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--sub);
+  }
+  .seg button.on{background:var(--teal);color:#fff}
+  .info{
+    margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--soft);
+    color:var(--teal);font-size:13px;line-height:1.5;
+  }
+  .link{
+    display:block;margin-top:14px;min-height:44px;background:none;border:0;padding:11px 12px;
+    border-radius:14px;background:var(--soft);color:var(--teal);font-size:13px;font-weight:600;
+    font-family:inherit;text-align:left;cursor:pointer;
+  }
+  .start{width:100%;min-height:54px;font-size:17px;margin-top:16px}
+  .progress-track{height:6px;border-radius:99px;background:#e3ebee;overflow:hidden;margin-top:12px}
+  .progress-fill{height:100%;width:62%;border-radius:99px;background:var(--teal)}
+  .pct{font-size:18px;font-weight:700;color:var(--teal)}
+  .job-title{font-size:15px;font-weight:700;line-height:1.3}
+  .job-sub{font-size:13px;color:var(--sub);line-height:1.45;margin-top:7px}
+  .job-actions{display:flex;gap:8px;margin-top:13px}
+  .job-actions .btn{flex:1}
+  .section-title{font-size:18px;font-weight:700;margin:23px 0 10px}
+  .hist{background:var(--paper);border-radius:20px;padding:16px 17px;margin-top:10px}
+  .hist-top{font-size:12px;font-weight:700;color:var(--teal)}
+  .hist-top.fail{color:var(--danger)}
+  .hist-name{font-size:16px;font-weight:700;margin-top:6px}
+  .hist-msg{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.4}
+  .hist-path{font-size:13px;color:var(--sub);margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-actions{display:flex;gap:8px;margin-top:11px}
+  .hist-actions .btn{flex:1}
+  .footnote{font-size:12px;color:var(--sub);line-height:1.5;margin-top:18px}
+  .dock{
+    padding:10px 18px 22px;background:var(--bg);border-top:1px solid var(--line);
+  }
+  .dock .btn{width:100%;min-height:54px;font-size:17px;box-shadow:0 8px 22px rgba(0,105,87,.28)}
+  .perm{background:var(--soft);color:var(--teal);margin-top:12px}
+  .tabbar{
+    display:flex;border-top:1px solid var(--line);background:var(--paper);
+    height:56px;flex:0 0 auto;
+  }
+  .tabbar div{flex:1;display:grid;place-items:center;font-size:12px;color:var(--sub);font-weight:600}
+  .tabbar div.on{color:var(--teal)}
+  .caption{width:390px;font-size:13px;color:#3c525a;line-height:1.5;margin-top:10px}
+  .caption b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
+  .wrap{display:flex;flex-direction:column;align-items:center}
+  @media(max-width:860px){.stage{padding:20px 10px 40px;gap:24px}}
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <div class="wrap">
+    <div class="device">
+      <div class="statusbar"><span>17:20</span><span>5G ▮▮▮ 82%</span></div>
+      <div class="scroll">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 96 96" aria-hidden="true">
+              <path fill="#6CF0C2" d="M15,50L46,64V83L15,68ZM81,50L50,64V83L81,68Z"/>
+              <path fill="#B4FBDC" d="M15,45L25,35L48,46L71,35L81,45L50,59L48,56L46,59Z"/>
+              <path fill="#fff" d="M44,12H52V26H61L48,40L35,26H44Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">PC 解包大师</div>
+            <div class="brand-sub">PCBOX / ARM64</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn ghost small">说明</button>
+        </div>
+
+        <div class="meta">内部存储 · 可用 128.4 GB　/　本地离线</div>
+
+        <div class="hero">
+          <div class="label">源文件</div>
+          <div class="hero-title">选择 PC 安装包</div>
+          <div class="hero-sub">EXE / 7Z / ZIP / RAR / ISO / BIN</div>
+          <button class="btn block">浏览手机文件</button>
+        </div>
+
+        <div class="card">
+          <div class="label">输出位置</div>
+          <div class="path"><span>内部存储 / PCGames</span><span style="color:var(--teal)">更改 ›</span></div>
+          <div class="hint">自动新建子目录 · 不覆盖同名目录 · 保留原包</div>
+          <div class="row" style="margin-top:19px"><span style="font-size:15px;font-weight:700">速度模式</span></div>
+          <div class="seg">
+            <button>均衡</button>
+            <button class="on">高速</button>
+            <button>极限</button>
+          </div>
+          <div class="hint">高速最多 6 线程；设备发热时建议均衡。</div>
+          <button class="link">加密安装包？手动输入密码</button>
+        </div>
+
+        <div class="section-title">最近任务</div>
+        <div class="hist">
+          <div class="hist-top">已提取 · 7-Zip · 12-20 16:42</div>
+          <div class="hist-name">SANFU_Test1</div>
+          <div class="hist-msg">已解包 1.2 GB，共 3,412 个文件</div>
+          <div class="hist-path">内部存储 / PCGames / SANFU_Test1</div>
+          <div class="hist-actions">
+            <button class="btn tonal small">复制目录</button>
+            <button class="btn primary small">候选 EXE · 2</button>
+          </div>
+        </div>
+        <div class="footnote">支持 XDGAME 单卷和分卷绿色安装，不运行 Windows 脚本。请只处理可信来源的安装包。</div>
+      </div>
+      <div class="dock">
+        <button class="btn primary">选择安装包或压缩包 ›</button>
+      </div>
+    </div>
+    <div class="caption"><b>方案 A · 吸底主按钮</b>选包和开始合并为底部主操作；当前未选包，按钮引导去选文件。</div>
+  </div>
+
+  <div class="wrap">
+    <div class="device">
+      <div class="statusbar"><span>17:20</span><span>5G ▮▮▮ 82%</span></div>
+      <div class="scroll">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 96 96" aria-hidden="true">
+              <path fill="#6CF0C2" d="M15,50L46,64V83L15,68ZM81,50L50,64V83L81,68Z"/>
+              <path fill="#B4FBDC" d="M15,45L25,35L48,46L71,35L81,45L50,59L48,56L46,59Z"/>
+              <path fill="#fff" d="M44,12H52V26H61L48,40L35,26H44Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">PC 解包大师</div>
+            <div class="brand-sub">PCBOX / ARM64</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn ghost small">说明</button>
+        </div>
+
+        <div class="meta">内部存储 · 可用 128.4 GB　/　本地离线</div>
+
+        <div class="hero">
+          <div class="label">源文件</div>
+          <div class="hero-title">SANFU_Test1.7z</div>
+          <div class="hero-sub">2.31 GB · 内部存储 / Download</div>
+          <button class="btn block">更换文件</button>
+        </div>
+
+        <div class="card">
+          <div class="label">输出位置</div>
+          <div class="path"><span>内部存储 / PCGames</span><span style="color:var(--teal)">更改 ›</span></div>
+          <div class="hint">自动新建子目录 · 不覆盖同名目录 · 保留原包</div>
+          <div class="row" style="margin-top:19px"><span style="font-size:15px;font-weight:700">速度模式</span></div>
+          <div class="seg">
+            <button>均衡</button>
+            <button class="on">高速</button>
+            <button>极限</button>
+          </div>
+          <div class="hint">高速最多 6 线程；设备发热时建议均衡。</div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div class="grow">
+              <div class="job-title">SANFU_Test1.7z</div>
+              <div class="job-sub">7-Zip · 解压中</div>
+            </div>
+            <div class="pct">62%</div>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <div class="job-sub">1.43 GB / 2.31 GB · 平均 48 MB/s · 剩余约 18 秒</div>
+          <div class="job-actions">
+            <button class="btn danger small">取消当前</button>
+            <button class="btn tonal small">完成当前后暂停</button>
+          </div>
+        </div>
+
+        <div class="section-title">最近任务</div>
+        <div class="hist">
+          <div class="hist-top">已提取 · 7-Zip · 12-20 16:42</div>
+          <div class="hist-name">SANFU_Test1</div>
+          <div class="hist-path">内部存储 / PCGames / SANFU_Test1</div>
+          <div class="hist-actions">
+            <button class="btn tonal small">复制目录</button>
+            <button class="btn primary small">候选 EXE · 2</button>
+          </div>
+        </div>
+      </div>
+      <div class="dock">
+        <button class="btn primary">开始解包</button>
+      </div>
+    </div>
+    <div class="caption"><b>方案 B · 选好包后的进行中状态</b>主按钮变为「开始解包」，进度卡只保留状态、进度和两个动作。</div>
+  </div>
+
+</main>
+</body>
+</html>
